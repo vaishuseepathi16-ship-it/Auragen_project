@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -17,6 +16,10 @@ export default function Home() {
 
   function simulateActivity() {
     setLoadScore(Math.floor(Math.random() * 60) + 35);
+  }
+
+  function resetScore() {
+    setLoadScore(32);
   }
 
   function activateAdaptiveUI() {
@@ -58,11 +61,10 @@ export default function Home() {
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`w-full rounded-xl px-4 py-3 text-left text-sm font-medium transition ${
-                activeTab === tab
-                  ? "bg-[#f0edff] text-[#6956d9]"
-                  : "text-gray-500 hover:bg-gray-50"
-              }`}
+              className={`w-full rounded-xl px-4 py-3 text-left text-sm font-medium transition ${activeTab === tab
+                ? "bg-[#f0edff] text-[#6956d9]"
+                : "text-gray-500 hover:bg-gray-50"
+                }`}
             >
               {tab === "Overview" && "◫"}
               {tab === "Telemetry" && "◉"}
@@ -122,12 +124,20 @@ export default function Home() {
                   </p>
                 </div>
 
-                <button
-                  onClick={simulateActivity}
-                  className="rounded-xl bg-[#6956d9] px-5 py-3 text-sm font-semibold text-white hover:bg-[#5743c5]"
-                >
-                  Run Demo Analysis ↗
-                </button>
+                <div className="flex gap-3">
+                  <button
+                    onClick={simulateActivity}
+                    className="rounded-xl bg-[#6956d9] px-5 py-3 text-sm font-semibold text-white hover:bg-[#5743c5]"
+                  >
+                    Run Demo Analysis ↗
+                  </button>
+                  <button
+                    onClick={resetScore}
+                    className="rounded-xl border border-[#6956d9] px-5 py-3 text-sm font-semibold text-[#6956d9]"
+                  >
+                    Reset Score
+                  </button>
+                </div>
               </div>
 
               <div className="mb-7 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
