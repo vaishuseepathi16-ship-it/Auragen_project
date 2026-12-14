@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+const API_URL = "http://localhost:5000";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState("Overview");
@@ -11,8 +13,16 @@ export default function Home() {
   const [expenses, setExpenses] = useState("");
   const [savings, setSavings] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [backendStatus, setBackendStatus] = useState("Checking backend...");
 
   const tabs = ["Overview", "Telemetry", "Adaptive UI"];
+
+  useEffect(() => {
+    fetch(`${API_URL}/api/test`)
+      .then((res) => res.json())
+      .then((data) => setBackendStatus(data.message))
+      .catch(() => setBackendStatus("Backend offline"));
+  }, []);
 
   function simulateActivity() {
     setLoadScore(Math.floor(Math.random() * 60) + 35);
@@ -176,7 +186,7 @@ export default function Home() {
                   <p className="text-sm text-gray-500">AI Engine</p>
                   <h2 className="mt-4 text-2xl font-bold">Aura AI</h2>
                   <p className="mt-3 text-xs text-gray-400">
-                    Backend integration pending
+                    {backendStatus}
                   </p>
                 </div>
               </div>
