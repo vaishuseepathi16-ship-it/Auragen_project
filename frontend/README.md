@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AuraGen: Self-Healing Generative UI via Cognitive Load
 
-## Getting Started
+AuraGen is a web dashboard that watches how a user interacts with it, estimates their cognitive load, and simplifies the interface automatically when the user seems confused.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Overview tab:** cognitive load score, telemetry status, adaptive mode status and backend status.
+- **Telemetry tab:** live counts of clicks, rage clicks (3 or more clicks within 1 second) and page views, plus the score and its source (Backend or Local).
+- **Adaptive UI tab:** a simplified financial form (income, expenses, savings) that appears automatically at high load.
+- **Auto-adaptation:** when the cognitive load reaches 70 or more, the Overview switches to a simplified view.
+
+## Screenshots
+
+### Overview Dashboard
+![Overview](screenshots/overview.png)
+
+### Simplified Interface
+![Simplified](screenshots/simplified.png)
+
+### Adaptive UI
+![Adaptive](screenshots/adaptive.png)
+
+### Telemetry Dashboard
+![Telemetry](screenshots/telemetry.png)
+
+## Architecture
+
+```text
+Browser (Next.js + React)
+   |  tracks clicks, rage clicks, page views
+   |  POST /api/telemetry
+   |  POST /api/cognitive-load  -> returns score
+   |  POST /api/adaptive-ui     -> returns adaptiveMode
+   v
+Node.js + Express backend (port 5000)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. The frontend records user interaction in the browser.
+2. It sends the counts to the backend after a short delay.
+3. The backend calculates the cognitive load: `clicks x 2 + rage clicks x 10 + page views`, capped at 100.
+4. The backend decides the adaptive mode: on when the load is 70 or more.
+5. The frontend shows the score and switches to the simplified UI.
+6. If the backend is offline, the frontend calculates the score locally with the same formula, and the Telemetry tab shows the source as "Local".
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Frontend:** Next.js, React, TypeScript, Tailwind CSS
+- **Backend:** Node.js, Express
+- **Tools:** Git, GitHub, VS Code
 
-## Learn More
+## How to Run
 
-To learn more about Next.js, take a look at the following resources:
+Backend:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+cd server
+npm install
+node app.js
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Frontend:
 
-## Deploy on Vercel
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Open http://localhost:3000
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Team
+
+- Monisha R: Frontend (Next.js, React, telemetry, adaptive UI)
+- Vaishnavi: Backend (Node.js, Express APIs)
+
+## Current Scope and Future Work
+
+- The current version uses a rule-based formula for cognitive load.
+- Planned: mouse velocity and hesitation tracking, WebSockets for live streaming, and an LLM that generates the simplified UI on the fly.
